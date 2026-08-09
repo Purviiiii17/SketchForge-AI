@@ -195,17 +195,17 @@ def generate_html(prompt):
 # Save HTML
 # -----------------------------
 
+import os
+import webbrowser
+
 def save_html(html):
 
-    with open(
-        "index.html",
-        "w",
-        encoding="utf-8"
-    ) as file:
+    file_path = os.path.abspath("index.html")
 
+    with open(file_path, "w", encoding="utf-8") as file:
         file.write(html)
 
-    #webbrowser.open("index.html")
+    webbrowser.open_new_tab("file://" + file_path)
 
 # -----------------------------
 # Complete AI Pipeline
