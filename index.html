@@ -1,184 +1,775 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Welcome Back</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & Poppins -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
-        }
-        .heading-font {
-            font-family: 'Poppins', sans-serif;
-        }
-        .glass-card {
-            background: rgba(255, 255, 255, 0.03);
-            backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-        }
-        .input-glow:focus {
-            box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
-            border-color: rgb(129, 140, 248);
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudentMS - Student Dashboard</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background-color: #f3f4f6;
+    color: #1f2937;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* Top Navbar */
+  .navbar {
+    height: 60px;
+    background-color: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .nav-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #374151;
+  }
+
+  .menu-toggle {
+    font-size: 1.2rem;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 4px;
+    color: #4b5563;
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .search-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .search-input {
+    padding: 6px 36px 6px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    outline: none;
+    font-size: 0.9rem;
+    width: 220px;
+  }
+
+  .search-icon {
+    position: absolute;
+    right: 10px;
+    color: #6b7280;
+    cursor: pointer;
+  }
+
+  .nav-icons {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .icon-btn {
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    color: #4b5563;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    color: #4b5563;
+    border: 1px solid #d1d5db;
+  }
+
+  /* Main Container */
+  .app-container {
+    display: flex;
+    flex: 1;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 220px;
+    background-color: #ffffff;
+    border-right: 1px solid #e5e7eb;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 20px 0;
+  }
+
+  .sidebar-menu {
+    list-style: none;
+  }
+
+  .sidebar-item {
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #4b5563;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .sidebar-item:hover, .sidebar-item.active {
+    background-color: #eff6ff;
+    color: #2563eb;
+    border-left: 4px solid #2563eb;
+  }
+
+  .sidebar-bottom {
+    padding: 0 24px;
+  }
+
+  .logout-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #dc2626;
+    background: none;
+    border: none;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 8px 0;
+  }
+
+  /* Main Content Area */
+  .main-content {
+    flex: 1;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .page-header h1 {
+    font-size: 1.6rem;
+    color: #111827;
+    margin-bottom: 4px;
+  }
+
+  .page-header p {
+    color: #6b7280;
+    font-size: 0.95rem;
+  }
+
+  /* Metrics Cards Grid */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+
+  .metric-card {
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  }
+
+  .metric-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    background-color: #f3f4f6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+  }
+
+  .metric-info h3 {
+    font-size: 0.85rem;
+    color: #6b7280;
+    font-weight: 500;
+  }
+
+  .metric-info p {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #111827;
+    margin-top: 2px;
+  }
+
+  /* Dashboard Content Grid */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 992px) {
+    .dashboard-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .card {
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  }
+
+  .card-header {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #f3f4f6;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Form Styles */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-group.full-width {
+    grid-column: span 2;
+  }
+
+  .form-group label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #374151;
+  }
+
+  .form-control {
+    padding: 8px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    outline: none;
+  }
+
+  .form-control:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+  }
+
+  .radio-group, .checkbox-group {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+
+  .radio-group label, .checkbox-group label {
+    font-size: 0.85rem;
+    font-weight: normal;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+  }
+
+  textarea.form-control {
+    resize: vertical;
+    min-height: 80px;
+  }
+
+  .form-actions {
+    grid-column: span 2;
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .btn {
+    padding: 8px 20px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid transparent;
+  }
+
+  .btn-primary {
+    background-color: #2563eb;
+    color: #ffffff;
+  }
+
+  .btn-primary:hover {
+    background-color: #1d4ed8;
+  }
+
+  .btn-secondary {
+    background-color: #ffffff;
+    border-color: #d1d5db;
+    color: #374151;
+  }
+
+  .btn-secondary:hover {
+    background-color: #f9fafb;
+  }
+
+  /* Right Side Components */
+  .right-column {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Student Profile Card */
+  .profile-container {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+
+  .profile-avatar-placeholder {
+    width: 90px;
+    height: 100px;
+    border: 1px dashed #9ca3af;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: #f9fafb;
+    color: #9ca3af;
+    font-size: 0.75rem;
+  }
+
+  .profile-avatar-placeholder span {
+    font-size: 2rem;
+  }
+
+  .profile-details {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .profile-detail-row {
+    display: flex;
+    font-size: 0.9rem;
+  }
+
+  .profile-detail-label {
+    width: 70px;
+    font-weight: 600;
+    color: #4b5563;
+  }
+
+  .profile-detail-value {
+    color: #111827;
+    border-bottom: 1px solid #e5e7eb;
+    flex: 1;
+    padding-bottom: 2px;
+  }
+
+  /* Recent Students Table */
+  .table-container {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    text-align: left;
+  }
+
+  th {
+    background-color: #f9fafb;
+    color: #4b5563;
+    padding: 10px;
+    font-weight: 600;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  td {
+    padding: 10px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #374151;
+  }
+
+  .action-btns {
+    display: flex;
+    gap: 8px;
+  }
+
+  .action-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    color: #6b7280;
+  }
+
+  .action-btn.edit:hover {
+    color: #2563eb;
+  }
+
+  .action-btn.delete:hover {
+    color: #dc2626;
+  }
+
+  /* Footer */
+  .footer {
+    background-color: #ffffff;
+    border-top: 1px solid #e5e7eb;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    color: #6b7280;
+    margin-top: auto;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 16px;
+  }
+
+  .footer-links a {
+    color: #6b7280;
+    text-decoration: none;
+  }
+
+  .footer-links a:hover {
+    text-decoration: underline;
+  }
+</style>
 </head>
-<body class="min-h-screen flex items-center justify-center p-4 sm:p-6 md:p-8 text-slate-100">
+<body>
 
-    <!-- Background decorative blobs -->
-    <div class="absolute top-1/4 left-1/4 w-72 h-72 bg-indigo-600 rounded-full filter blur-[120px] opacity-20 pointer-events-none"></div>
-    <div class="absolute bottom-1/4 right-1/4 w-80 h-80 bg-purple-600 rounded-full filter blur-[120px] opacity-20 pointer-events-none"></div>
+  <!-- Top Navbar -->
+  <header class="navbar">
+    <div class="nav-left">
+      <button class="menu-toggle">☰</button>
+      <div class="logo">
+        <span>🎓</span>
+        <span>StudentMS</span>
+      </div>
+    </div>
+    <div class="nav-right">
+      <div class="search-container">
+        <input type="text" class="search-input" placeholder="Search...">
+        <span class="search-icon">🔍</span>
+      </div>
+      <div class="nav-icons">
+        <button class="icon-btn" title="Notifications">🔔</button>
+        <div class="avatar" title="User Profile">👤</div>
+      </div>
+    </div>
+  </header>
 
-    <!-- Login Container -->
-    <div class="w-full max-w-md z-10">
+  <!-- App Layout -->
+  <div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <ul class="sidebar-menu">
+        <li class="sidebar-item active">
+          <span>🏠</span>
+          <span>Dashboard</span>
+        </li>
+        <li class="sidebar-item">
+          <span>👥</span>
+          <span>Students</span>
+        </li>
+        <li class="sidebar-item">
+          <span>📚</span>
+          <span>Courses</span>
+        </li>
+        <li class="sidebar-item">
+          <span>📊</span>
+          <span>Reports</span>
+        </li>
+        <li class="sidebar-item">
+          <span>⚙️</span>
+          <span>Settings</span>
+        </li>
+      </ul>
+
+      <div class="sidebar-bottom">
+        <button class="logout-btn">
+          <span>🚪</span>
+          <span>Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Page Header -->
+      <section class="page-header">
+        <h1>Student Dashboard</h1>
+        <p>Manage student records, courses and academic details.</p>
+      </section>
+
+      <!-- Metrics / Cards Section -->
+      <section class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-icon">👥</div>
+          <div class="metric-info">
+            <h3>Total Students</h3>
+            <p>1,248</p>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon">🎓</div>
+          <div class="metric-info">
+            <h3>Courses</h3>
+            <p>32</p>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon">✅</div>
+          <div class="metric-info">
+            <h3>Active</h3>
+            <p>1,102</p>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon">❌</div>
+          <div class="metric-info">
+            <h3>Inactive</h3>
+            <p>146</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dashboard Main Grid -->
+      <div class="dashboard-grid">
         
-        <!-- Glass Card -->
-        <div class="glass-card rounded-2xl shadow-2xl p-8 sm:p-10 transition-all duration-300 hover:border-indigo-500/20">
-            
-            <!-- Logo area -->
-            <div class="flex flex-col items-center justify-center mb-8">
-                <div class="w-16 h-16 bg-gradient-to-tr from-indigo-500 to-purple-500 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-500/30 mb-4 transform hover:rotate-12 transition-transform duration-300 cursor-pointer">
-                    <!-- Icon placeholder matching 'Logo' image/button -->
-                    <i class="fa-solid fa-cubes text-3xl text-white"></i>
-                </div>
-                <span class="text-xs uppercase tracking-widest text-indigo-400 font-semibold heading-font">Global Connect</span>
+        <!-- Left Section: Add New Student Form -->
+        <section class="card">
+          <div class="card-header">
+            <span>Add New Student</span>
+          </div>
+          
+          <form class="form-grid" onsubmit="event.preventDefault();">
+            <div class="form-group">
+              <label for="name">Name *</label>
+              <input type="text" id="name" class="form-control" placeholder="Enter name" required>
             </div>
 
-            <!-- Header Text -->
-            <div class="text-center mb-8">
-                <h1 class="text-3xl font-bold tracking-tight text-white mb-2 heading-font">
-                    Welcome Back!
-                </h1>
-                <p class="text-sm text-slate-400">
-                    Please login to your account
-                </p>
+            <div class="form-group">
+              <label for="batchNo">Bout No / Batch No :</label>
+              <input type="text" id="batchNo" class="form-control">
             </div>
 
-            <!-- Form -->
-            <form action="#" method="POST" class="space-y-6" onsubmit="event.preventDefault();">
-                
-                <!-- Username Input Group -->
-                <div class="space-y-2">
-                    <label for="username" class="text-xs font-semibold text-slate-300 uppercase tracking-wider block">
-                        Username
-                    </label>
-                    <div class="relative">
-                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                            <i class="fa-regular fa-user text-sm"></i>
-                        </div>
-                        <input 
-                            type="text" 
-                            id="username" 
-                            name="username" 
-                            placeholder="Enter username" 
-                            required
-                            class="w-full pl-10 pr-4 py-3 bg-slate-900/50 border border-slate-700 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none transition-all duration-200 input-glow"
-                        >
-                    </div>
-                </div>
-
-                <!-- Password Input Group -->
-                <div class="space-y-2">
-                    <div class="flex justify-between items-center">
-                        <label for="password" class="text-xs font-semibold text-slate-300 uppercase tracking-wider block">
-                            Password
-                        </label>
-                    </div>
-                    <div class="relative">
-                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                            <i class="fa-solid fa-lock text-sm"></i>
-                        </div>
-                        <input 
-                            type="password" 
-                            id="password" 
-                            name="password" 
-                            placeholder="Enter your password" 
-                            required
-                            class="w-full pl-10 pr-12 py-3 bg-slate-900/50 border border-slate-700 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none transition-all duration-200 input-glow"
-                        >
-                        <!-- Password toggle -->
-                        <button 
-                            type="button" 
-                            class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-200 transition-colors duration-150"
-                            onclick="togglePasswordVisibility()"
-                        >
-                            <i id="password-toggle-icon" class="fa-regular fa-eye text-sm"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Remember Me & Forgot Password -->
-                <div class="flex items-center justify-between text-xs sm:text-sm pt-1">
-                    <label class="flex items-center space-x-2 cursor-pointer select-none">
-                        <input 
-                            type="checkbox" 
-                            name="remember" 
-                            class="w-4.5 h-4.5 rounded border-slate-700 bg-slate-900 text-indigo-600 focus:ring-indigo-500 focus:ring-offset-slate-900 transition-all duration-150"
-                        >
-                        <span class="text-slate-400 hover:text-slate-300 transition-colors">Remember me</span>
-                    </label>
-                    <a href="#" class="text-indigo-400 hover:text-indigo-300 font-medium transition-colors">
-                        Forgot Password?
-                    </a>
-                </div>
-
-                <!-- LOGIN Button -->
-                <button 
-                    type="submit" 
-                    class="w-full py-3.5 px-4 bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white font-semibold rounded-xl shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/30 transition-all duration-200 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-slate-900 text-sm"
-                >
-                    LOGIN
-                </button>
-
-            </form>
-
-            <!-- Divider -->
-            <div class="relative my-8">
-                <div class="absolute inset-0 flex items-center">
-                    <div class="w-full border-t border-slate-800"></div>
-                </div>
-                <div class="relative flex justify-center text-xs uppercase">
-                    <span class="bg-[#13152c] px-2 text-slate-500">or join the community</span>
-                </div>
+            <div class="form-group">
+              <label for="rollNo">Roll No :</label>
+              <input type="text" id="rollNo" class="form-control">
             </div>
 
-            <!-- Sign Up Footer -->
-            <div class="text-center text-sm">
-                <p class="text-slate-400">
-                    Don't have an account? 
-                    <a href="#" class="text-indigo-400 hover:text-indigo-300 font-semibold transition-colors inline-flex items-center gap-1">
-                        Sign Up <i class="fa-solid fa-arrow-right text-xs"></i>
-                    </a>
-                </p>
+            <div class="form-group">
+              <label for="course">Course :</label>
+              <select id="course" class="form-control">
+                <option value="B.Tech CSE">B.Tech CSE</option>
+                <option value="AIML">AIML</option>
+                <option value="ECE">ECE</option>
+                <option value="ME">ME</option>
+              </select>
             </div>
+
+            <div class="form-group">
+              <label for="year">Year :</label>
+              <select id="year" class="form-control">
+                <option value="2nd Year">2nd Year</option>
+                <option value="1st Year">1st Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+              </select>
+            </div>
+
+            <div class="form-group full-width">
+              <label>Gender :</label>
+              <div class="radio-group">
+                <label><input type="radio" name="gender" value="Male" checked> Male</label>
+                <label><input type="radio" name="gender" value="Female"> Female</label>
+                <label><input type="radio" name="gender" value="Other"> Other</label>
+              </div>
+            </div>
+
+            <div class="form-group full-width">
+              <label>Hobbies :</label>
+              <div class="checkbox-group">
+                <label><input type="checkbox" value="Coding" checked> Coding</label>
+                <label><input type="checkbox" value="Gaming"> Gaming</label>
+                <label><input type="checkbox" value="Reading"> Reading</label>
+                <label><input type="checkbox" value="Other"> Other</label>
+              </div>
+            </div>
+
+            <div class="form-group full-width">
+              <label for="remarks">Remarks :</label>
+              <textarea id="remarks" class="form-control" placeholder="Enter remarks..."></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Add Student</button>
+              <button type="reset" class="btn btn-secondary">Reset</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Right Section: Profile & Recent Table -->
+        <div class="right-column">
+          
+          <!-- Student Profile Card -->
+          <section class="card">
+            <div class="card-header">
+              <span>Student Profile</span>
+            </div>
+            <div class="profile-container">
+              <div class="profile-avatar-placeholder">
+                <span>👤</span>
+                <span>Photo</span>
+              </div>
+              <div class="profile-details">
+                <div class="profile-detail-row">
+                  <span class="profile-detail-label">Name :</span>
+                  <span class="profile-detail-value"></span>
+                </div>
+                <div class="profile-detail-row">
+                  <span class="profile-detail-label">Roll :</span>
+                  <span class="profile-detail-value"></span>
+                </div>
+                <div class="profile-detail-row">
+                  <span class="profile-detail-label">Course :</span>
+                  <span class="profile-detail-value"></span>
+                </div>
+                <div class="profile-detail-row">
+                  <span class="profile-detail-label">Year :</span>
+                  <span class="profile-detail-value"></span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Recent Students Card -->
+          <section class="card">
+            <div class="card-header">
+              <span>Recent Students</span>
+            </div>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Course</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>1</td>
+                    <td>Purvi</td>
+                    <td>CSE</td>
+                    <td>
+                      <div class="action-btns">
+                        <button class="action-btn edit" title="Edit">✏️</button>
+                        <button class="action-btn delete" title="Delete">🗑️</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>2</td>
+                    <td>Riya</td>
+                    <td>AIML</td>
+                    <td>
+                      <div class="action-btns">
+                        <button class="action-btn edit" title="Edit">✏️</button>
+                        <button class="action-btn delete" title="Delete">🗑️</button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
 
         </div>
-    </div>
 
-    <!-- Script for interactive elements (optional enhancement for wireframe fidelity) -->
-    <script>
-        function togglePasswordVisibility() {
-            const passwordInput = document.getElementById('password');
-            const toggleIcon = document.getElementById('password-toggle-icon');
-            if (passwordInput.type === 'password') {
-                passwordInput.type = 'text';
-                toggleIcon.classList.remove('fa-eye');
-                toggleIcon.classList.add('fa-eye-slash');
-            } else {
-                passwordInput.type = 'password';
-                toggleIcon.classList.remove('fa-eye-slash');
-                toggleIcon.classList.add('fa-eye');
-            }
-        }
-    </script>
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div>
+      © 2026 StudentMS | All rights reserved.
+    </div>
+    <div class="footer-links">
+      <a href="#">About</a>
+      <span>|</span>
+      <a href="#">Contact</a>
+      <span>|</span>
+      <a href="#">Help</a>
+    </div>
+  </footer>
+
 </body>
 </html>

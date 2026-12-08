@@ -1,8 +1,26 @@
+
+import threading
+import traceback
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 from PIL import Image, ImageTk
 
 from ai_pipeline import generate_website
+
+
+# -----------------------------
+# Colors
+# -----------------------------
+
+BG = "#F3F1E8"
+DARK_GREEN = "#244D3B"
+SAGE = "#648B72"
+LIGHT_SAGE = "#B7CDB5"
+WHITE = "#FFFFFF"
+MUSTARD = "#D9A441"
+TEXT = "#293B30"
+GRAY = "#718078"
+
 
 # -----------------------------
 # Main Window
@@ -11,76 +29,131 @@ from ai_pipeline import generate_website
 root = tk.Tk()
 root.title("SketchForge AI")
 root.geometry("900x720")
-root.configure(bg="#F5F7FA")
+root.configure(bg=BG)
 root.resizable(False, False)
 
 selected_image = None
 
+
 # -----------------------------
-# Title
+# Heading
 # -----------------------------
+
+header = tk.Frame(root, bg=DARK_GREEN, height=115)
+header.pack(fill="x")
+header.pack_propagate(False)
 
 title = tk.Label(
-    root,
-    text="🖌 SketchForge AI",
-    font=("Segoe UI", 26, "bold"),
-    bg="#F5F7FA",
-    fg="#1E3A8A"
+    header,
+    text="✏  SketchForge AI",
+    font=("Segoe UI", 29, "bold"),
+    bg=DARK_GREEN,
+    fg=WHITE
 )
-title.pack(pady=15)
+title.pack(pady=(18, 3))
+
+subtitle = tk.Label(
+    header,
+    text="Turn your hand-drawn sketches into HTML & CSS",
+    font=("Segoe UI", 11),
+    bg=DARK_GREEN,
+    fg=LIGHT_SAGE
+)
+subtitle.pack()
+
 
 # -----------------------------
-# Image Preview Frame
+# Main Content
+# -----------------------------
+
+main_frame = tk.Frame(root, bg=BG)
+main_frame.pack(fill="both", expand=True, padx=45, pady=15)
+
+
+# -----------------------------
+# Preview Heading
+# -----------------------------
+
+preview_title = tk.Label(
+    main_frame,
+    text="Your Sketch Preview",
+    font=("Segoe UI", 17, "bold"),
+    bg=BG,
+    fg=DARK_GREEN
+)
+preview_title.pack(pady=(5, 10))
+
+
+# -----------------------------
+# Image Preview
 # -----------------------------
 
 image_frame = tk.Frame(
-    root,
-    width=550,
-    height=380,
-    bg="white",
-    relief="solid",
-    bd=2
+    main_frame,
+    width=650,
+    height=345,
+    bg=WHITE,
+    highlightbackground=LIGHT_SAGE,
+    highlightthickness=2
 )
 
-image_frame.pack(pady=10)
+image_frame.pack()
 image_frame.pack_propagate(False)
 
 image_label = tk.Label(
     image_frame,
-    bg="white",
-    text="Upload a Sketch",
-    font=("Segoe UI", 14),
-    fg="gray"
+    text="✧\n\nUpload your hand-drawn sketch here\n\nPNG  •  JPG  •  JPEG",
+    font=("Segoe UI", 15),
+    bg=WHITE,
+    fg=GRAY,
+    justify="center"
 )
 
 image_label.pack(expand=True)
+
 
 # -----------------------------
 # Status
 # -----------------------------
 
 status_label = tk.Label(
-    root,
-    text="Status: Ready",
+    main_frame,
+    text="●  Status: Ready",
     font=("Segoe UI", 12, "bold"),
-    bg="#F5F7FA",
-    fg="#2563EB"
+    bg=BG,
+    fg=SAGE
 )
 
-status_label.pack(pady=(10, 5))
+status_label.pack(pady=(15, 5))
+
 
 # -----------------------------
 # Progress Bar
 # -----------------------------
 
-progress = ttk.Progressbar(
-    root,
-    orient="horizontal",
-    length=450,
-    mode="determinate"
+style = ttk.Style()
+style.theme_use("clam")
+
+style.configure(
+    "Green.Horizontal.TProgressbar",
+    troughcolor=LIGHT_SAGE,
+    background=SAGE,
+    bordercolor=BG,
+    lightcolor=SAGE,
+    darkcolor=SAGE,
+    thickness=14
 )
 
-progress.pack(pady=10)
+progress = ttk.Progressbar(
+    main_frame,
+    orient="horizontal",
+    length=520,
+    mode="determinate",
+    style="Green.Horizontal.TProgressbar"
+)
+
+progress.pack(pady=8)
+
 
 # -----------------------------
 # Upload Image
@@ -99,25 +172,36 @@ def upload_image():
     if not file_path:
         return
 
-    selected_image = file_path
+    try:
 
-    img = Image.open(file_path)
-    img.thumbnail((530, 360), Image.Resampling.LANCZOS)
+        selected_image = file_path
 
-    photo = ImageTk.PhotoImage(img)
+        img = Image.open(file_path)
+        img.thumbnail((620, 325), Image.Resampling.LANCZOS)
 
-    image_label.config(
-        image=photo,
-        text=""
-    )
+        photo = ImageTk.PhotoImage(img)
 
-    image_label.image = photo
+        image_label.config(
+            image=photo,
+            text=""
+        )
 
-    progress["value"] = 0
+        image_label.image = photo
 
-    status_label.config(
-        text="Status: Image Uploaded"
-    )
+        progress["value"] = 0
+
+        status_label.config(
+            text="●  Status: Sketch Uploaded",
+            fg=SAGE
+        )
+
+    except Exception as e:
+
+        messagebox.showerror(
+            "Upload Error",
+            str(e)
+        )
+
 
 # -----------------------------
 # Generate Website
@@ -133,100 +217,183 @@ def generate_html():
         )
         return
 
+    generate_btn.config(state="disabled")
+    upload_btn.config(state="disabled")
+
+    progress["mode"] = "indeterminate"
+    progress.start(10)
+
+    status_label.config(
+        text="●  Status: AI Processing...",
+        fg=MUSTARD
+    )
+
+    worker = threading.Thread(
+        target=run_generation,
+        args=(selected_image,),
+        daemon=True
+    )
+
+    worker.start()
+
+
+# -----------------------------
+# Background Processing
+# -----------------------------
+
+def run_generation(image_path):
+
     try:
 
-        progress["value"] = 20
+        result = generate_website(image_path)
 
-        status_label.config(
-            text="Status: Running AI..."
+        root.after(
+            0,
+            generation_success,
+            result
         )
-
-        root.update_idletasks()
-
-        result = generate_website(selected_image)
-
-        if result["success"]:
-
-            progress["value"] = 100
-
-            status_label.config(
-                text="Status: Website Generated Successfully!"
-            )
-
-            messagebox.showinfo(
-                "Success",
-                "Website generated successfully!\n\nindex.html has been created."
-            )
-
-        else:
-
-            progress["value"] = 0
-
-            status_label.config(
-                text="Status: Failed"
-            )
-
-            messagebox.showerror(
-                "Error",
-                "Unable to generate website."
-            )
 
     except Exception as e:
 
-        progress["value"] = 0
+        error_message = str(e)
 
-        status_label.config(
-            text="Status: Error"
+        traceback.print_exc()
+
+        root.after(
+            0,
+            generation_error,
+            error_message
         )
 
-        messagebox.showerror(
-            "Error",
-            str(e)
-        )
 
 # -----------------------------
-# Buttons Frame
+# Generation Success
+# -----------------------------
+
+def generation_success(result):
+
+    progress.stop()
+    progress["mode"] = "determinate"
+    progress["value"] = 100
+
+    generate_btn.config(state="normal")
+    upload_btn.config(state="normal")
+
+    if result.get("success"):
+
+        status_label.config(
+            text="●  Status: Website Generated Successfully!",
+            fg=SAGE
+        )
+
+        messagebox.showinfo(
+            "Success",
+            "HTML and CSS generated successfully!\n\n"
+            "index.html has been created."
+        )
+
+    else:
+
+        status_label.config(
+            text="●  Status: Generation Failed",
+            fg="#B54747"
+        )
+
+
+# -----------------------------
+# Generation Error
+# -----------------------------
+
+def generation_error(error):
+
+    progress.stop()
+    progress["mode"] = "determinate"
+    progress["value"] = 0
+
+    generate_btn.config(state="normal")
+    upload_btn.config(state="normal")
+
+    status_label.config(
+        text="●  Status: Error",
+        fg="#B54747"
+    )
+
+    messagebox.showerror(
+        "Generation Error",
+        error
+    )
+
+
+# -----------------------------
+# Buttons
 # -----------------------------
 
 button_frame = tk.Frame(
-    root,
-    bg="#F5F7FA"
+    main_frame,
+    bg=BG
 )
 
-button_frame.pack(pady=20)
+button_frame.pack(pady=15)
+
+
+# Upload Button
 
 upload_btn = tk.Button(
     button_frame,
-    text="📂 Upload Sketch",
+    text="  📁 Upload Sketch  ",
     command=upload_image,
     font=("Segoe UI", 12, "bold"),
-    width=20,
+    width=22,
     height=2,
-    bg="#2563EB",
-    fg="white",
+    bg=SAGE,
+    fg=WHITE,
+    activebackground=DARK_GREEN,
+    activeforeground=WHITE,
     relief="flat",
     cursor="hand2"
 )
 
-upload_btn.pack(pady=8)
+upload_btn.pack(side="left", padx=12)
+
+
+# Generate Button
 
 generate_btn = tk.Button(
     button_frame,
-    text="🚀 Generate Website",
+    text="  ✨ Generate HTML  ",
     command=generate_html,
     font=("Segoe UI", 12, "bold"),
-    width=20,
+    width=22,
     height=2,
-    bg="#16A34A",
-    fg="white",
+    bg=MUSTARD,
+    fg=DARK_GREEN,
+    activebackground="#C18D2C",
+    activeforeground=WHITE,
     relief="flat",
     cursor="hand2"
 )
 
-generate_btn.pack(pady=8)
+generate_btn.pack(side="left", padx=12)
+
 
 # -----------------------------
-# Run
+# Footer
+# -----------------------------
+
+footer = tk.Label(
+    root,
+    text="SketchForge AI  |  Sketch to HTML & CSS",
+    font=("Segoe UI", 9),
+    bg=DARK_GREEN,
+    fg=WHITE,
+    pady=9
+)
+
+footer.pack(side="bottom", fill="x")
+
+
+# -----------------------------
+# Run Application
 # -----------------------------
 
 root.mainloop()

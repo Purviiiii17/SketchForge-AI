@@ -1,122 +1,173 @@
-# SketchForge AI
+# SketchForge AI 🎨
 
-An AI-powered desktop application that converts hand-drawn UI sketches into HTML webpages.
+**Convert hand-drawn UI sketches into HTML and CSS using Artificial Intelligence.**
 
-SketchForge AI combines computer vision, optical character recognition (OCR), and generative AI to turn visual interface designs into web code.
+SketchForge AI is a Python-based desktop application that converts hand-drawn user interface sketches into HTML and CSS code.
 
-## Key Features
+It uses YOLO11n to detect UI components, EasyOCR to extract text, and Google Gemini API to generate HTML and CSS code.
 
-## Sketch-to-HTML Demo
+## ✨ Features
 
-![SketchForge AI Before and After](docs/images/before-after.png)
+- Upload hand-drawn UI sketches.
+- Detect UI components using a custom-trained YOLO11n model.
+- Extract text using EasyOCR.
+- Generate HTML and CSS using Gemini API.
+- Preview the uploaded sketch.
+- Automatically save the generated code as `index.html`.
+- Simple desktop interface built using Tkinter.
 
-*Example of a UI sketch converted into an HTML login page using SketchForge AI.*
+## 🛠 Technologies Used
 
-- Upload hand-drawn UI sketches
-- Detect UI components using a trained YOLO model
-- Extract text using EasyOCR
-- Generate HTML using Google Gemini
-- Simple desktop interface built with Tkinter
+| Technology | Purpose |
+|---|---|
+| Python | Main programming language |
+| Tkinter | Desktop GUI |
+| YOLO11n | UI component detection |
+| EasyOCR | Text extraction |
+| Gemini API | HTML and CSS generation |
+| Pillow | Image processing |
+| NumPy | Image handling |
 
-## Tech Stack
+## 🧠 How It Works
 
-Python | YOLO | EasyOCR | Gemini API | OpenCV | Tkinter
-
-## How It Works
-
-1. The user uploads a hand-drawn UI sketch.
-2. YOLO detects interface components such as buttons and input fields.
+1. User uploads a hand-drawn UI sketch.
+2. YOLO detects UI components.
 3. EasyOCR extracts text from the sketch.
-4. The detected components and extracted text are passed to Gemini.
-5. Gemini generates HTML code for the webpage.
+4. Detected components and extracted text are processed.
+5. Gemini API generates HTML and CSS.
+6. The generated code is saved in an HTML file.
 
-```mermaid
-flowchart LR
-    A[UI Sketch] --> B[YOLO Detection]
-    A --> C[EasyOCR]
-    B --> D[Gemini API]
-    C --> D
-    D --> E[Generated HTML]
+## 📦 Detected UI Components
+
+The custom-trained YOLO model detects 15 classes:
+
+1. Button
+2. InputField
+3. Text
+4. Heading
+5. Image
+6. Navbar
+7. Sidebar
+8. Card
+9. Checkbox
+10. RadioButton
+11. Dropdown
+12. SearchBar
+13. Footer
+14. TextArea
+15. Logo
+
+## 📁 Project Structure
+
+```text
+SketchForge-AI/
+├── app.py
+├── ai_pipeline.py
+├── requirements.txt
+├── .env
+├── model/
+│   └── best_v2.pt
+├── docs/
+│   └── images/
+├── test_images/
+└── index.html
 ```
 
-## Installation and Setup (Windows)
+## ⚙️ Installation
 
 ### 1. Clone the repository
 
-```powershell
+```bash
 git clone https://github.com/Purviiiii17/SketchForge-AI.git
 cd SketchForge-AI
 ```
 
 ### 2. Create a virtual environment
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+```bash
+python -m venv venv
 ```
 
-### 3. Install dependencies
+### 3. Activate the environment
 
-```powershell
-python -m pip install -r requirements.txt
-python -m pip install python-dotenv
+```bash
+venv\Scripts\activate
 ```
 
-### 4. Add the trained YOLO model
+### 4. Install dependencies
 
-The application requires a trained YOLO model (`best.pt`) to detect UI components.
-
-The trained weights are not currently included in this GitHub repository.
-
-Place your trained model at the following path:
-
-```text
-runs/detect/train/weights/best.pt
+```bash
+pip install -r requirements.txt
 ```
 
-Verify that the model is available using PowerShell:
+### 5. Configure Gemini API
 
-```powershell
-Test-Path .\runs\detect\train\weights\best.pt
-```
-
-The command must return `True` before running the application.
-
-Without the trained weights, the sketch-to-HTML pipeline cannot run successfully.
-
-### 5. Configure the Gemini API key
-
-Create a `.env` file in the project root and add:
+Create a `.env` file in the project folder:
 
 ```env
-GEMINI_API_KEY=your_gemini_api_key
+GEMINI_API_KEY=your_api_key
 ```
 
-Get your API key from [Google AI Studio](https://aistudio.google.com/apikey).
+### 6. Add the trained model
 
-Replace the placeholder with your own API key.
+Place the trained model inside:
 
-**Security:** Never commit the `.env` file or expose your actual API key on GitHub.
+```text
+model/best_v2.pt
+```
 
-### 6. Run the application
+### 7. Run the application
 
-From the project root, run:
-
-```powershell
+```bash
 python app.py
 ```
 
-## Usage
+## 🚀 Usage
 
-1. Launch SketchForge AI.
-2. Upload a hand-drawn UI sketch.
-3. Click **Generate HTML**.
-4. Wait for the AI pipeline to process the sketch.
-5. Open the generated `index.html` file in a web browser.
+1. Open SketchForge AI.
+2. Upload a hand-drawn sketch.
+3. Click Generate HTML.
+4. Wait for AI processing.
+5. View the generated HTML and CSS in your browser.
 
-## Current Limitations
+## 📸 Before & After
 
-- Trained YOLO weights must be provided separately.
-- HTML generation requires internet access and a valid Gemini API key.
-- Generation may fail temporarily if the Gemini API is unavailable.
-- Output quality depends on sketch clarity, component detection, and OCR accuracy.
+The following comparison shows how SketchForge AI converts a hand-drawn UI sketch into an HTML and CSS webpage.
+
+![Before and After](docs/images/before-after.png)
+
+## 🖥 Application Interface
+
+![SketchForge AI Application](docs/images/app-ui.png)
+
+## 🌐 Generated HTML Output
+
+Here is an example of a webpage generated by SketchForge AI.
+
+![Generated HTML Output](docs/images/generated-output.png)
+
+## ⚠️ Limitations
+
+- Generation requires an internet connection.
+- A valid Gemini API key is required.
+- Output quality depends on sketch clarity and AI processing.
+- The generated output contains HTML and CSS; backend functionality and databases are not included.
+
+## 🔮 Future Scope
+
+- Improve UI component detection accuracy.
+- Improve sketch-to-code similarity.
+- Improve text extraction.
+- Support more complex UI layouts.
+
+## 👩‍💻 Developed By
+
+**Purvi Sarkar**
+
+B.Tech CSE (AI & ML)
+
+GitHub: https://github.com/Purviiiii17
+
+---
+
+*SketchForge AI – From Hand-drawn Sketches to HTML & CSS.*
